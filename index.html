@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbit — Planner</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#4B3F72">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+  :root{
+    --paper:#EFE8D6;
+    --paper-2:#E5DCC5;
+    --ink:#221F33;
+    --ink-soft:#4B4566;
+    --violet:#4B3F72;
+    --violet-2:#6C5B9E;
+    --amber:#C8863A;
+    --amber-soft:#E7C89A;
+    --line:#7A7052;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at top, rgba(255,255,255,0.35), transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:28px 16px 60px;
+  }
+
+  .header{
+    width:100%;
+    max-width:560px;
+    text-align:center;
+    margin-bottom:6px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--violet-2);
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(28px,7vw,38px);
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .month-display{
+    font-family:'Fraunces',serif;
+    font-weight:400;
+    font-style:italic;
+    font-size:16px;
+    color:var(--ink-soft);
+  }
+
+  /* tab bar */
+  .tabbar{
+    display:flex;
+    gap:6px;
+    width:100%;
+    max-width:420px;
+    margin:18px 0 4px;
+    background:rgba(255,255,255,0.4);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:4px;
+  }
+  .tab-btn{
+    flex:1;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    padding:9px 6px;
+    border-radius:9px;
+    border:none;
+    background:transparent;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:background 0.15s ease, color 0.15s ease;
+  }
+  .tab-btn.active{
+    background:var(--violet);
+    color:#F4EFE2;
+  }
+  .tab-btn:not(.active):hover{ background:rgba(75,63,114,0.1); }
+
+  .tab-panel{ width:100%; display:flex; flex-direction:column; align-items:center; }
+
+  .month-banner{
+    width:100%;
+    max-width:420px;
+    margin:16px 0 -4px;
+    padding:14px 16px;
+    border-radius:12px;
+    background:rgba(200,134,58,0.14);
+    border:1px solid var(--amber-soft);
+    text-align:center;
+  }
+  .month-banner-text{
+    font-family:'Fraunces',serif;
+    font-size:15px;
+    color:var(--ink);
+    margin-bottom:10px;
+  }
+  .month-banner-actions{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .wheel-wrap{
+    position:relative;
+    width:min(92vw, 520px);
+    aspect-ratio:1/1;
+    margin:22px 0 8px;
+  }
+  svg{width:100%; height:100%; display:block; overflow:visible;}
+
+  .cell{
+    cursor:pointer;
+    stroke:var(--line);
+    stroke-width:1;
+    fill:transparent;
+    transition:fill 0.15s ease, opacity 0.15s ease;
+  }
+  .cell:not(.locked):hover{ fill: rgba(75,63,114,0.12); }
+  .cell.filled{ fill: var(--ring-color, var(--violet)); fill-opacity:0.82; }
+  .cell.locked{ cursor:not-allowed; }
+  .cell.locked:not(.filled){ opacity:0.32; }
+  .cell.locked.filled{ opacity:0.55; }
+
+  .grid-line{ stroke:var(--line); stroke-width:1.4; fill:none; }
+  .day-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    fill:#000000;
+    text-anchor:middle;
+    dominant-baseline:middle;
+    pointer-events:none;
+  }
+  .day-num-locked{ fill:#000000; }
+  .day-num-today{ fill:#000000; font-weight:700; }
+  .center-label{
+    font-family:'Fraunces',serif;
+    font-size:13px;
+    fill:var(--ink);
+    text-anchor:middle;
+    dominant-baseline:middle;
+    pointer-events:none;
+  }
+  .ring-label{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:12px;
+    letter-spacing:0.02em;
+    fill:var(--ink);
+    text-anchor:start;
+    dominant-baseline:middle;
+    pointer-events:none;
+  }
+  .task-panel{
+    fill: rgba(239,232,214,0.96);
+    stroke: var(--line);
+    stroke-width: 1.2;
+    pointer-events:none;
+  }
+  .panel-title{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.16em;
+    fill: var(--ink-soft);
+    text-anchor:middle;
+    pointer-events:none;
+  }
+  .panel-divider{
+    stroke: var(--line);
+    stroke-width: 0.6;
+    stroke-dasharray: 2 2;
+    pointer-events:none;
+  }
+
+  .legend{
+    width:100%;
+    max-width:420px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:18px;
+  }
+  .legend-title{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-size:15px;
+    color:var(--ink-soft);
+    margin:0 0 2px 4px;
+    width:100%;
+    max-width:420px;
+  }
+  .legend-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:rgba(255,255,255,0.35);
+    border:1px solid var(--line);
+    border-left:4px solid var(--row-color, var(--violet));
+    border-radius:8px;
+    padding:8px 10px;
+  }
+  .swatch{
+    width:16px;height:16px;border-radius:50%;
+    flex-shrink:0;
+    border:1px solid rgba(0,0,0,0.15);
+    cursor:pointer;
+    touch-action:none;
+    transition:transform 0.65s linear, box-shadow 0.65s linear;
+  }
+  .swatch.holding{
+    transform:scale(0.55);
+    box-shadow:0 0 0 5px rgba(163,75,95,0.35);
+  }
+  .legend-input{
+    flex:1;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    font-weight:500;
+    background:transparent;
+    border:none;
+    color:var(--ink);
+    padding:4px 2px;
+  }
+  .legend-input:focus{ outline:none; }
+  .streak{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    font-weight:600;
+    color:#000000;
+    min-width:52px;
+    text-align:right;
+  }
+
+  .controls{
+    display:flex;
+    gap:10px;
+    margin-top:14px;
+    width:100%;
+    max-width:420px;
+  }
+  button.add-btn{
+    flex:1;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:0.01em;
+    padding:10px 14px;
+    border-radius:10px;
+    border:1px solid var(--violet);
+    background:var(--violet);
+    color:#F4EFE2;
+    cursor:pointer;
+  }
+  button.add-btn:hover{ background:var(--violet-2); }
+  button.add-btn.secondary{
+    background:transparent;
+    color:var(--violet);
+  }
+  button.add-btn.secondary:hover{ background:rgba(75,63,114,0.08); }
+
+  .footnote{
+    margin-top:22px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    text-align:center;
+    max-width:340px;
+    line-height:1.5;
+  }
+
+  /* checklist (Year goals + Extras) */
+  .checklist{
+    width:100%;
+    max-width:420px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:10px;
+  }
+  .check-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:rgba(255,255,255,0.35);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:10px 12px;
+  }
+  .check-box{
+    width:18px;height:18px;
+    border-radius:5px;
+    border:1.5px solid var(--violet);
+    flex-shrink:0;
+    cursor:pointer;
+    touch-action:none;
+    position:relative;
+    transition:transform 0.65s linear, box-shadow 0.65s linear, background 0.15s ease;
+  }
+  .check-box.done{ background:var(--violet); }
+  .check-box.done::after{
+    content:'';
+    position:absolute; left:5px; top:1px;
+    width:5px; height:9px;
+    border:solid #F4EFE2;
+    border-width:0 2px 2px 0;
+    transform:rotate(45deg);
+  }
+  .check-box.holding{
+    transform:scale(0.6);
+    box-shadow:0 0 0 5px rgba(163,75,95,0.35);
+  }
+  .check-text{
+    flex:1;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    color:var(--ink);
+  }
+  .check-text.done{ color:var(--ink-soft); text-decoration:line-through; }
+  .check-add-row{
+    display:flex;
+    gap:8px;
+    width:100%;
+    max-width:420px;
+    margin-top:10px;
+  }
+  .check-add-row input{
+    flex:1;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,0.5);
+    color:var(--ink);
+  }
+  .check-add-row input:focus{ outline:none; border-color:var(--violet); }
+  .check-add-row button{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:16px;
+    padding:0 16px;
+    border-radius:10px;
+    border:1px solid var(--violet);
+    background:var(--violet);
+    color:#F4EFE2;
+    cursor:pointer;
+  }
+  .empty-hint{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    text-align:center;
+    padding:10px 0;
+  }
+
+  .section-divider{
+    width:100%;
+    max-width:420px;
+    border:none;
+    border-top:1px dashed var(--line);
+    margin:32px 0 4px;
+  }
+
+  .undo-toast{
+    position:fixed;
+    left:50%;
+    bottom:24px;
+    transform:translateX(-50%);
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:var(--ink);
+    color:#F4EFE2;
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    padding:10px 12px 10px 16px;
+    border-radius:10px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.25);
+    z-index:1000;
+    max-width:90vw;
+  }
+  .undo-toast button{
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:13px;
+    color:var(--amber-soft);
+    background:none;
+    border:none;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .undo-toast button:hover{ color:#fff; }
+
+  .page-footer{
+    width:100%;
+    text-align:right;
+    padding:10px 16px 0;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+
+  .save-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    color:var(--ink-soft);
+    opacity:0;
+    transition:opacity 0.3s ease;
+    margin-top:6px;
+  }
+  .save-tag.show{ opacity:0.7; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="eyebrow">Planner</div>
+    <h1>Orbit</h1>
+  </div>
+
+  <div class="tabbar">
+    <button class="tab-btn active" data-tab="day">Day</button>
+    <button class="tab-btn" data-tab="week">Week</button>
+    <button class="tab-btn" data-tab="month">Month</button>
+    <button class="tab-btn" data-tab="year">Year</button>
+  </div>
+
+  <!-- DAY TAB -->
+  <div class="tab-panel" id="panel-day">
+    <div class="month-display" id="monthDisplay-day">July 2026</div>
+
+    <div class="month-banner" id="monthBanner-day" style="display:none">
+      <div class="month-banner-text" id="monthBannerText-day"></div>
+      <div class="month-banner-actions">
+        <button class="add-btn" id="bannerSaveBtn-day">📸 Save snapshot &amp; start new month</button>
+        <button class="add-btn secondary" id="bannerSkipBtn-day">Skip, just start fresh</button>
+      </div>
+    </div>
+
+    <div class="wheel-wrap"><svg id="wheel-day" viewBox="0 0 600 600"></svg></div>
+    <div class="legend-title">Tasks</div>
+    <div class="legend" id="legend-day"></div>
+
+    <div class="controls"><button class="add-btn" id="addHabit-day" style="flex:1">+ Add task</button></div>
+    <div class="controls"><button class="add-btn" id="snapshotBtn-day" style="flex:1">📸 Download snapshot</button></div>
+
+    <div class="footnote">31 slices, one per day of the month. Only <b>today and yesterday</b> can be marked. Press and hold a task's dot to remove it.</div>
+  </div>
+
+  <!-- WEEK TAB -->
+  <div class="tab-panel" id="panel-week" style="display:none">
+    <div class="month-display" id="monthDisplay-week">July 2026</div>
+
+    <div class="month-banner" id="monthBanner-week" style="display:none">
+      <div class="month-banner-text" id="monthBannerText-week"></div>
+      <div class="month-banner-actions">
+        <button class="add-btn" id="bannerSaveBtn-week">📸 Save snapshot &amp; start new month</button>
+        <button class="add-btn secondary" id="bannerSkipBtn-week">Skip, just start fresh</button>
+      </div>
+    </div>
+
+    <div class="wheel-wrap"><svg id="wheel-week" viewBox="0 0 600 600"></svg></div>
+    <div class="legend-title">Tasks</div>
+    <div class="legend" id="legend-week"></div>
+
+    <div class="controls"><button class="add-btn" id="addHabit-week" style="flex:1">+ Add task</button></div>
+    <div class="controls"><button class="add-btn" id="snapshotBtn-week" style="flex:1">📸 Download snapshot</button></div>
+
+    <div class="footnote">4–5 slices, one per week of the current month. Only <b>this week and last week</b> can be marked. Press and hold a task's dot to remove it.</div>
+  </div>
+
+  <!-- MONTH TAB -->
+  <div class="tab-panel" id="panel-month" style="display:none">
+    <div class="month-display" id="monthDisplay-month">2026</div>
+
+    <div class="month-banner" id="monthBanner-month" style="display:none">
+      <div class="month-banner-text" id="monthBannerText-month"></div>
+      <div class="month-banner-actions">
+        <button class="add-btn" id="bannerSaveBtn-month">📸 Save snapshot &amp; start new year</button>
+        <button class="add-btn secondary" id="bannerSkipBtn-month">Skip, just start fresh</button>
+      </div>
+    </div>
+
+    <div class="wheel-wrap"><svg id="wheel-month" viewBox="0 0 600 600"></svg></div>
+    <div class="legend-title">Tasks</div>
+    <div class="legend" id="legend-month"></div>
+
+    <div class="controls"><button class="add-btn" id="addHabit-month" style="flex:1">+ Add task</button></div>
+    <div class="controls"><button class="add-btn" id="snapshotBtn-month" style="flex:1">📸 Download snapshot</button></div>
+
+    <div class="footnote">12 slices, one per month of the year (Jan–Dec). Only <b>this month and last month</b> can be marked. Press and hold a task's dot to remove it.</div>
+  </div>
+
+  <!-- YEAR TAB (goals checklist, not radial) -->
+  <div class="tab-panel" id="panel-year" style="display:none">
+    <div class="month-display" id="yearDisplay">2026 goals</div>
+    <div class="checklist" id="yearGoalsList"></div>
+    <div class="check-add-row">
+      <input type="text" id="yearGoalInput" placeholder="Add a goal for the year..." />
+      <button id="addYearGoalBtn">+</button>
+    </div>
+    <div class="footnote">Big-picture goals for the year — tap the box to mark done, press and hold to remove.</div>
+  </div>
+
+  <hr class="section-divider" />
+
+  <!-- EXTRAS — shared across every tab -->
+  <div class="legend-title">Extras</div>
+  <div class="checklist" id="extrasList"></div>
+  <div class="check-add-row">
+    <input type="text" id="extrasInput" placeholder="Add a one-off to-do..." />
+    <button id="addExtraBtn">+</button>
+  </div>
+
+  <hr class="section-divider" />
+  <div class="controls" style="max-width:420px">
+    <button class="add-btn secondary" id="backupAllBtn">⬇ Backup</button>
+    <button class="add-btn secondary" id="restoreAllBtn">⬆ Restore</button>
+    <input type="file" id="restoreAllFile" accept="application/json" style="display:none" />
+  </div>
+  <div class="footnote" style="margin-top:10px">One file with all four tabs plus Extras — the safest way to move everything to a new browser or device at once.</div>
+
+  <div class="undo-toast" id="undoToast" style="display:none">
+    <span id="undoToastText"></span>
+    <button id="undoToastBtn">Undo</button>
+  </div>
+
+  <div class="save-tag" id="saveTag">saved</div>
+  <div class="page-footer">© sonig07</div>
+
+<script>
+/* ---------- shared geometry ---------- */
+const CX = 300, CY = 300;
+const R_INNER = 60;
+const R_OUTER = 260;
+const GAP_DEG = 40;
+
+const COLORS = ['#4B3F72', '#C8863A', '#4E7A67', '#A34B5F', '#3E6B8A', '#8A6A3E', '#6C4B7A', '#3E7A5C', '#B4453A', '#5C6B8A'];
+const NS = 'http://www.w3.org/2000/svg';
+
+function ringRadii(n){
+  const usable = R_OUTER - R_INNER;
+  const step = usable / Math.max(n,1);
+  const arr = [];
+  for(let i=0;i<n;i++) arr.push([R_INNER + i*step, R_INNER + (i+1)*step]);
+  return arr;
+}
+function polar(cx, cy, r, angleDeg){
+  const a = (angleDeg - 90) * Math.PI/180;
+  return [cx + r*Math.cos(a), cy + r*Math.sin(a)];
+}
+function sectorPath(cx, cy, r1, r2, a1, a2){
+  const p1 = polar(cx,cy,r1,a1), p2 = polar(cx,cy,r2,a1), p3 = polar(cx,cy,r2,a2), p4 = polar(cx,cy,r1,a2);
+  const largeArc = (a2-a1) > 180 ? 1 : 0;
+  return `M ${p1[0]} ${p1[1]} L ${p2[0]} ${p2[1]} A ${r2} ${r2} 0 ${largeArc} 1 ${p3[0]} ${p3[1]} L ${p4[0]} ${p4[1]} A ${r1} ${r1} 0 ${largeArc} 0 ${p1[0]} ${p1[1]} Z`;
+}
+function arcPath(cx, cy, r, a1, a2){
+  const p1 = polar(cx,cy,r,a1), p2 = polar(cx,cy,r,a2);
+  const largeArc = (a2-a1) > 180 ? 1 : 0;
+  return `M ${p1[0]} ${p1[1]} A ${r} ${r} 0 ${largeArc} 1 ${p2[0]} ${p2[1]}`;
+}
+const saveTag = document.getElementById('saveTag');
+function flashSave(text){
+  saveTag.textContent = text;
+  saveTag.classList.add('show');
+  clearTimeout(flashSave._t);
+  flashSave._t = setTimeout(()=> saveTag.classList.remove('show'), 1200);
+}
+
+/* ---------- module registry (for backup-all + streak strip) ---------- */
+const orbitModules = []; // every tracker + checklist registers itself here
+
+/* ---------- undo toast (shared) ---------- */
+const undoToast = document.getElementById('undoToast');
+const undoToastText = document.getElementById('undoToastText');
+const undoToastBtn = document.getElementById('undoToastBtn');
+let undoTimer = null;
+function showUndoToast(message, onUndo){
+  clearTimeout(undoTimer);
+  undoToastText.textContent = message;
+  undoToast.style.display = 'flex';
+  undoToastBtn.onclick = () => {
+    clearTimeout(undoTimer);
+    undoToast.style.display = 'none';
+    onUndo();
+  };
+  undoTimer = setTimeout(() => { undoToast.style.display = 'none'; }, 4000);
+}
+
+/* ---------- period helpers ---------- */
+function currentMonthCalendarLabel(){
+  return new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' });
+}
+function parseMonthCalendarLabel(label){
+  const d = new Date(`1 ${label}`);
+  if(!isNaN(d.getTime())) return { year: d.getFullYear(), month: d.getMonth() };
+  const now = new Date();
+  return { year: now.getFullYear(), month: now.getMonth() };
+}
+function currentYearLabel(){ return String(new Date().getFullYear()); }
+function parseYearLabel(label){
+  const y = parseInt((label || '').match(/\d{4}/)?.[0], 10);
+  return { year: isNaN(y) ? new Date().getFullYear() : y };
+}
+
+/* day-tab lock: today + yesterday (48h) within the current calendar month */
+function computeLockedDay(periodLabel, SLICES){
+  const { year, month } = parseMonthCalendarLabel(periodLabel);
+  const now = new Date();
+  const locked = {}; let current = null;
+  for(let day=1; day<=SLICES; day++){
+    const cellDate = new Date(year, month, day, 0,0,0,0);
+    const diffHours = (now - cellDate) / (1000*60*60);
+    locked[day] = diffHours < 0 || diffHours > 48;
+    if(diffHours >= 0 && diffHours < 24) current = day;
+  }
+  return { locked, current };
+}
+function weeksInMonth(periodLabel){
+  const { year, month } = parseMonthCalendarLabel(periodLabel);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  return Math.ceil(daysInMonth / 7); // 4 or 5, depending on the month
+}
+/* week-tab lock: this week + last week, anchored to the 1st of the current month */
+function computeLockedWeek(periodLabel, SLICES){
+  const { year, month } = parseMonthCalendarLabel(periodLabel);
+  const periodStart = new Date(year, month, 1, 0,0,0,0);
+  const now = new Date();
+  const locked = {}; let current = null;
+  for(let w=1; w<=SLICES; w++){
+    const weekStart = new Date(periodStart);
+    weekStart.setDate(weekStart.getDate() + (w-1)*7);
+    const diffDays = (now - weekStart) / (1000*60*60*24);
+    locked[w] = diffDays < 0 || diffDays > 14;
+    if(diffDays >= 0 && diffDays < 7) current = w;
+  }
+  return { locked, current };
+}
+/* month-tab lock: this month + last month, anchored to Jan of the year */
+function computeLockedMonth(periodLabel, SLICES){
+  const { year } = parseYearLabel(periodLabel);
+  const now = new Date();
+  const nowMonthsTotal = now.getFullYear()*12 + now.getMonth();
+  const locked = {}; let current = null;
+  for(let m=1; m<=SLICES; m++){
+    const sliceMonthsTotal = year*12 + (m-1);
+    const diff = nowMonthsTotal - sliceMonthsTotal;
+    locked[m] = diff < 0 || diff > 1;
+    if(diff === 0) current = m;
+  }
+  return { locked, current };
+}
+
+const MONTH_ABBR = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* ---------- tracker factory (used for day / week / month tabs) ---------- */
+function makeTracker(cfg){
+  let habits = JSON.parse(JSON.stringify(cfg.defaultHabits));
+  let checks = {};
+  let periodLabel = cfg.periodLabelFn();
+  function getSlices(){ return typeof cfg.SLICES === 'function' ? cfg.SLICES(periodLabel) : cfg.SLICES; }
+
+  const svg = document.getElementById(cfg.svgId);
+  const legend = document.getElementById(cfg.legendId);
+  const monthDisplay = document.getElementById(cfg.monthDisplayId);
+  const monthBanner = document.getElementById(cfg.bannerId);
+  const monthBannerText = document.getElementById(cfg.bannerTextId);
+  const bannerSaveBtn = document.getElementById(cfg.bannerSaveId);
+  const bannerSkipBtn = document.getElementById(cfg.bannerSkipId);
+
+  function streakCount(hIdx){
+    let count = 0;
+    for(let s=1; s<=getSlices(); s++) if(checks[`${hIdx}-${s}`]) count++;
+    return count;
+  }
+
+  function render(){
+    svg.innerHTML = '';
+    const radii = ringRadii(habits.length);
+    const anglePer = (360 - GAP_DEG) / getSlices();
+    const dayStartOffset = GAP_DEG / 2;
+    const { locked: lockedDays, current: todayDay } = cfg.computeLocked(periodLabel, getSlices());
+
+    const centerCircle = document.createElementNS(NS,'circle');
+    centerCircle.setAttribute('cx', CX); centerCircle.setAttribute('cy', CY);
+    centerCircle.setAttribute('r', R_INNER - 4);
+    centerCircle.setAttribute('fill', 'none');
+    centerCircle.setAttribute('class','grid-line');
+    svg.appendChild(centerCircle);
+
+    const clabel = document.createElementNS(NS,'text');
+    clabel.setAttribute('x', CX); clabel.setAttribute('y', CY);
+    clabel.setAttribute('class','center-label');
+    clabel.textContent = periodLabel;
+    svg.appendChild(clabel);
+
+    habits.forEach((habit, hIdx) => {
+      const [r1, r2] = radii[hIdx];
+      for(let s=1; s<=getSlices(); s++){
+        const a1 = dayStartOffset + (s-1)*anglePer;
+        const a2 = dayStartOffset + s*anglePer;
+        const path = document.createElementNS(NS,'path');
+        const key = `${hIdx}-${s}`;
+        const isFilled = !!checks[key];
+        const isLocked = lockedDays[s];
+        path.setAttribute('d', sectorPath(CX,CY,r1,r2,a1,a2));
+        path.setAttribute('class', 'cell' + (isFilled ? ' filled':'') + (isLocked ? ' locked':''));
+        path.style.setProperty('--ring-color', habit.color);
+        if(!isLocked){
+          path.addEventListener('click', () => {
+            checks[key] = !checks[key];
+            render(); persist();
+          });
+        }
+        svg.appendChild(path);
+      }
+    });
+
+    for(let s=1; s<=getSlices()+1; s++){
+      const a = dayStartOffset + (s-1)*anglePer;
+      const p1 = polar(CX,CY,R_INNER,a), p2 = polar(CX,CY,R_OUTER,a);
+      const line = document.createElementNS(NS,'line');
+      line.setAttribute('x1',p1[0]); line.setAttribute('y1',p1[1]);
+      line.setAttribute('x2',p2[0]); line.setAttribute('y2',p2[1]);
+      line.setAttribute('class','grid-line');
+      svg.appendChild(line);
+
+      if(s <= getSlices()){
+        const midAngle = a + anglePer/2;
+        const labelPos = polar(CX,CY,R_OUTER + 16, midAngle);
+        const text = document.createElementNS(NS,'text');
+        text.setAttribute('x', labelPos[0]); text.setAttribute('y', labelPos[1]);
+        let cls = 'day-num';
+        if(lockedDays[s]) cls += ' day-num-locked';
+        if(s === todayDay) cls += ' day-num-today';
+        text.setAttribute('class', cls);
+        text.textContent = cfg.sliceLabel(s);
+        svg.appendChild(text);
+      }
+    }
+
+    const outerArc = document.createElementNS(NS,'path');
+    outerArc.setAttribute('d', arcPath(CX,CY,R_OUTER, dayStartOffset, 360-dayStartOffset));
+    outerArc.setAttribute('class','grid-line');
+    svg.appendChild(outerArc);
+
+    const innerArc = document.createElementNS(NS,'path');
+    innerArc.setAttribute('d', arcPath(CX,CY,R_INNER, dayStartOffset, 360-dayStartOffset));
+    innerArc.setAttribute('class','grid-line');
+    svg.appendChild(innerArc);
+
+    const panelA1 = -(GAP_DEG/2) - 1, panelA2 = (GAP_DEG/2) + 1;
+    const panel = document.createElementNS(NS,'path');
+    panel.setAttribute('d', sectorPath(CX,CY, R_INNER, R_OUTER+14, panelA1, panelA2));
+    panel.setAttribute('class','task-panel');
+    svg.appendChild(panel);
+
+    const panelTitle = document.createElementNS(NS,'text');
+    panelTitle.setAttribute('x', CX); panelTitle.setAttribute('y', CY - R_OUTER - 2);
+    panelTitle.setAttribute('class','panel-title');
+    panelTitle.textContent = 'TASKS';
+    svg.appendChild(panelTitle);
+
+    habits.forEach((habit, hIdx) => {
+      const [r1, r2] = radii[hIdx];
+      const midR = (r1 + r2) / 2;
+      const thickness = r2 - r1;
+      const y = CY - midR;
+      const halfWidth = Math.max(14, midR * Math.sin((GAP_DEG/2 - 1) * Math.PI/180));
+      const fontSize = Math.max(7, Math.min(11.5, thickness * 0.44, halfWidth * 0.42));
+
+      const divider = document.createElementNS(NS,'line');
+      divider.setAttribute('x1', CX - halfWidth); divider.setAttribute('y1', y + thickness/2);
+      divider.setAttribute('x2', CX + halfWidth); divider.setAttribute('y2', y + thickness/2);
+      divider.setAttribute('class','panel-divider');
+      svg.appendChild(divider);
+
+      const tick = document.createElementNS(NS,'circle');
+      tick.setAttribute('cx', CX - halfWidth + 6); tick.setAttribute('cy', y);
+      tick.setAttribute('r', Math.max(2.5, fontSize * 0.28));
+      tick.setAttribute('fill', habit.color);
+      svg.appendChild(tick);
+
+      const text = document.createElementNS(NS,'text');
+      text.setAttribute('x', CX - halfWidth + 14); text.setAttribute('y', y);
+      text.setAttribute('class','ring-label'); text.setAttribute('font-size', fontSize);
+      text.textContent = habit.name;
+      svg.appendChild(text);
+    });
+
+    renderLegend();
+  }
+
+  function renderLegend(){
+    legend.innerHTML = '';
+    habits.forEach((habit, i) => {
+      const row = document.createElement('div');
+      row.className = 'legend-row';
+      row.style.setProperty('--row-color', habit.color);
+
+      const sw = document.createElement('div');
+      sw.className = 'swatch';
+      sw.style.background = habit.color;
+      sw.title = 'Press and hold to remove this task';
+
+      let holdTimer = null;
+      const startHold = (e) => {
+        e.preventDefault();
+        sw.classList.add('holding');
+        holdTimer = setTimeout(() => {
+          sw.classList.remove('holding');
+          const removedIdx = i;
+          const removedHabit = habit;
+          const removedChecksForHabit = {};
+          Object.keys(checks).forEach(k => {
+            const [hi, s] = k.split('-').map(Number);
+            if(hi === removedIdx) removedChecksForHabit[s] = checks[k];
+          });
+          habits.splice(removedIdx, 1);
+          const newChecks = {};
+          Object.keys(checks).forEach(k => {
+            const [hi, s] = k.split('-').map(Number);
+            if(hi === removedIdx) return;
+            const newHi = hi > removedIdx ? hi - 1 : hi;
+            newChecks[`${newHi}-${s}`] = checks[k];
+          });
+          checks = newChecks;
+          if(navigator.vibrate) navigator.vibrate(30);
+          render(); persist();
+          showUndoToast(`"${removedHabit.name}" removed`, () => {
+            const restoredChecks = {};
+            Object.keys(checks).forEach(k => {
+              const [hi, s] = k.split('-').map(Number);
+              const newHi = hi >= removedIdx ? hi + 1 : hi;
+              restoredChecks[`${newHi}-${s}`] = checks[k];
+            });
+            Object.keys(removedChecksForHabit).forEach(s => {
+              restoredChecks[`${removedIdx}-${s}`] = removedChecksForHabit[s];
+            });
+            habits.splice(removedIdx, 0, removedHabit);
+            checks = restoredChecks;
+            render(); persist();
+          });
+        }, 650);
+      };
+      const cancelHold = () => { clearTimeout(holdTimer); sw.classList.remove('holding'); };
+      sw.addEventListener('pointerdown', startHold);
+      sw.addEventListener('pointerup', cancelHold);
+      sw.addEventListener('pointerleave', cancelHold);
+      sw.addEventListener('pointercancel', cancelHold);
+
+      const input = document.createElement('input');
+      input.className = 'legend-input';
+      input.value = habit.name;
+      input.addEventListener('input', (e) => { habits[i].name = e.target.value; persist(); });
+
+      const streak = document.createElement('div');
+      streak.className = 'streak';
+      streak.textContent = `${streakCount(i)}/${getSlices()}`;
+
+      row.appendChild(sw); row.appendChild(input); row.appendChild(streak);
+      legend.appendChild(row);
+    });
+  }
+
+  document.getElementById(cfg.addHabitId).addEventListener('click', () => {
+    const color = COLORS[habits.length % COLORS.length];
+    habits.push({ name: 'New task', color });
+    render(); persist();
+  });
+
+  function downloadSnapshot(filenamePrefix){
+    filenamePrefix = filenamePrefix || cfg.filenamePrefix;
+    const svgStyles = `
+      .cell{stroke:#B8AE93;stroke-width:1;fill:transparent;}
+      .cell.filled{fill:var(--ring-color,#4B3F72);fill-opacity:0.82;}
+      .cell.locked:not(.filled){opacity:0.32;}
+      .cell.locked.filled{opacity:0.55;}
+      .grid-line{stroke:#B8AE93;stroke-width:1;fill:none;}
+      .day-num{font-family:monospace;font-size:10.5px;fill:#000000;text-anchor:middle;dominant-baseline:middle;}
+      .day-num-locked{fill:#000000;}
+      .day-num-today{fill:#000000;font-weight:700;}
+      .center-label{font-family:serif;font-size:13px;fill:#221F33;text-anchor:middle;dominant-baseline:middle;}
+      .task-panel{fill:rgba(239,232,214,0.96);stroke:#B8AE93;stroke-width:1.2;}
+      .panel-title{font-family:monospace;font-size:10px;letter-spacing:0.16em;fill:#4B4566;text-anchor:middle;}
+      .panel-divider{stroke:#B8AE93;stroke-width:0.6;stroke-dasharray:2 2;}
+      .ring-label{font-family:sans-serif;font-weight:600;font-size:12px;letter-spacing:0.02em;fill:#221F33;text-anchor:start;dominant-baseline:middle;}
+    `;
+    const clone = svg.cloneNode(true);
+    clone.setAttribute('width', '700'); clone.setAttribute('height', '700');
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const styleEl = document.createElementNS(NS,'style');
+    styleEl.textContent = svgStyles;
+    clone.insertBefore(styleEl, clone.firstChild);
+
+    const svgData = new XMLSerializer().serializeToString(clone);
+    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const svgUrl = URL.createObjectURL(svgBlob);
+
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const wheelSize = 900, padding = 40, titleH = 70, rowH = 34;
+        const legendH = habits.length * rowH + 46;
+        const canvas = document.createElement('canvas');
+        canvas.width = wheelSize + padding * 2;
+        canvas.height = titleH + wheelSize + legendH + padding;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#EFE8D6'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#221F33'; ctx.font = '600 30px Georgia, serif'; ctx.textAlign = 'center';
+        ctx.fillText('Orbit — ' + periodLabel, canvas.width / 2, padding + 30);
+        ctx.drawImage(img, padding, titleH, wheelSize, wheelSize);
+
+        let y = titleH + wheelSize + 30;
+        ctx.textAlign = 'left'; ctx.font = '700 13px sans-serif'; ctx.fillStyle = '#6C5B9E';
+        ctx.fillText('TASKS', padding, y);
+        y += 26;
+        habits.forEach((h, i) => {
+          ctx.fillStyle = h.color;
+          ctx.beginPath(); ctx.arc(padding + 8, y - 5, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#221F33'; ctx.font = '600 16px sans-serif';
+          ctx.fillText(h.name, padding + 24, y);
+          ctx.textAlign = 'right'; ctx.fillStyle = '#000000'; ctx.font = '600 13px monospace';
+          ctx.fillText(`${streakCount(i)}/${getSlices()}`, canvas.width - padding, y);
+          ctx.textAlign = 'left'; y += rowH;
+        });
+
+        ctx.fillStyle = '#8a8368'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('exported ' + new Date().toLocaleString(), canvas.width / 2, canvas.height - 14);
+        URL.revokeObjectURL(svgUrl);
+
+        canvas.toBlob((blob) => {
+          const dlUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const safe = (periodLabel || 'orbit').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+          a.href = dlUrl; a.download = `${filenamePrefix}-${safe}.png`;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(dlUrl); resolve();
+        });
+      };
+      img.onerror = () => { URL.revokeObjectURL(svgUrl); alert("Couldn't generate the snapshot. Please try again."); reject(new Error('snapshot failed')); };
+      img.src = svgUrl;
+    });
+  }
+  document.getElementById(cfg.snapshotBtnId).addEventListener('click', () => downloadSnapshot());
+
+  let saveTimeout;
+  const hasClaudeStorage = typeof window.storage !== 'undefined' && window.storage;
+  async function persist(){
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(async () => {
+      const payload = JSON.stringify({ habits, checks, periodLabel });
+      try{
+        if(hasClaudeStorage) await window.storage.set(cfg.storageKey, payload, false);
+        else localStorage.setItem(cfg.storageKey, payload);
+        flashSave('saved');
+      }catch(e){ console.error('save failed', e); flashSave('save failed'); }
+    }, 300);
+  }
+
+  function startNewPeriod(){
+    periodLabel = cfg.periodLabelFn();
+    checks = {};
+    monthDisplay.textContent = periodLabel;
+    monthBanner.style.display = 'none';
+    render(); persist();
+  }
+
+  async function load(){
+    try{
+      let saved = null;
+      if(hasClaudeStorage){
+        const result = await window.storage.get(cfg.storageKey, false);
+        if(result && result.value) saved = JSON.parse(result.value);
+      } else {
+        const raw = localStorage.getItem(cfg.storageKey);
+        if(raw) saved = JSON.parse(raw);
+      }
+      if(saved){
+        if(saved.habits && saved.habits.length) habits = saved.habits;
+        if(saved.checks) checks = saved.checks;
+        if(saved.periodLabel) periodLabel = saved.periodLabel;
+
+        const live = cfg.periodLabelFn();
+        if(saved.periodLabel && saved.periodLabel !== live){
+          monthBannerText.textContent = `🎉 ${saved.periodLabel} is complete!`;
+          monthBanner.style.display = 'block';
+          bannerSaveBtn.onclick = async () => {
+            bannerSaveBtn.disabled = true; bannerSaveBtn.textContent = 'Saving…';
+            try{ await downloadSnapshot(cfg.filenamePrefix + '-recap'); }catch(e){}
+            startNewPeriod();
+          };
+          bannerSkipBtn.onclick = () => startNewPeriod();
+        }
+      }
+    }catch(e){ /* no saved data yet */ }
+    monthDisplay.textContent = periodLabel;
+    render();
+  }
+
+  orbitModules.push({
+    key: cfg.storageKey,
+    getState: () => ({ habits, checks, periodLabel }),
+    setState: (data) => {
+      if(data.habits && data.habits.length) habits = data.habits;
+      if(data.checks) checks = data.checks;
+      if(data.periodLabel){ periodLabel = data.periodLabel; monthDisplay.textContent = periodLabel; }
+      render(); persist();
+    },
+  });
+
+  load();
+}
+
+/* ---------- instantiate the three radial trackers ---------- */
+makeTracker({
+  SLICES: 31,
+  sliceLabel: (n) => n,
+  defaultHabits: [
+    { name: '3L Water', color: COLORS[0] },
+    { name: 'Workout', color: COLORS[1] },
+    { name: 'Read', color: COLORS[2] },
+  ],
+  periodLabelFn: currentMonthCalendarLabel,
+  computeLocked: computeLockedDay,
+  storageKey: 'orbit-planner-day',
+  filenamePrefix: 'orbit-day',
+  svgId: 'wheel-day', legendId: 'legend-day', monthDisplayId: 'monthDisplay-day',
+  addHabitId: 'addHabit-day', snapshotBtnId: 'snapshotBtn-day',
+  bannerId: 'monthBanner-day', bannerTextId: 'monthBannerText-day',
+  bannerSaveId: 'bannerSaveBtn-day', bannerSkipId: 'bannerSkipBtn-day',
+});
+
+makeTracker({
+  SLICES: weeksInMonth,
+  sliceLabel: (n) => 'W' + n,
+  defaultHabits: [],
+  periodLabelFn: currentMonthCalendarLabel,
+  computeLocked: computeLockedWeek,
+  storageKey: 'orbit-planner-week-v2',
+  filenamePrefix: 'orbit-week',
+  svgId: 'wheel-week', legendId: 'legend-week', monthDisplayId: 'monthDisplay-week',
+  addHabitId: 'addHabit-week', snapshotBtnId: 'snapshotBtn-week',
+  bannerId: 'monthBanner-week', bannerTextId: 'monthBannerText-week',
+  bannerSaveId: 'bannerSaveBtn-week', bannerSkipId: 'bannerSkipBtn-week',
+});
+
+makeTracker({
+  SLICES: 12,
+  sliceLabel: (n) => MONTH_ABBR[n-1],
+  defaultHabits: [],
+  periodLabelFn: currentYearLabel,
+  computeLocked: computeLockedMonth,
+  storageKey: 'orbit-planner-month',
+  filenamePrefix: 'orbit-month',
+  svgId: 'wheel-month', legendId: 'legend-month', monthDisplayId: 'monthDisplay-month',
+  addHabitId: 'addHabit-month', snapshotBtnId: 'snapshotBtn-month',
+  bannerId: 'monthBanner-month', bannerTextId: 'monthBannerText-month',
+  bannerSaveId: 'bannerSaveBtn-month', bannerSkipId: 'bannerSkipBtn-month',
+});
+
+/* ---------- checklist factory (Year goals + Extras) ---------- */
+function makeChecklist(cfg){
+  let items = [];
+  const listEl = document.getElementById(cfg.listId);
+  const inputEl = document.getElementById(cfg.inputId);
+  const addBtn = document.getElementById(cfg.addBtnId);
+  const hasClaudeStorage = typeof window.storage !== 'undefined' && window.storage;
+
+  function render(){
+    listEl.innerHTML = '';
+    if(items.length === 0){
+      const hint = document.createElement('div');
+      hint.className = 'empty-hint';
+      hint.textContent = cfg.emptyHint;
+      listEl.appendChild(hint);
+      return;
+    }
+    items.forEach((item, i) => {
+      const row = document.createElement('div');
+      row.className = 'check-row';
+
+      const box = document.createElement('div');
+      box.className = 'check-box' + (item.done ? ' done' : '');
+      box.title = 'Tap to toggle · press and hold to remove';
+
+      let holdTimer = null, triggered = false;
+      box.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        triggered = false;
+        box.classList.add('holding');
+        holdTimer = setTimeout(() => {
+          triggered = true;
+          box.classList.remove('holding');
+          const removedItem = item;
+          const removedIdx = i;
+          items.splice(removedIdx, 1);
+          if(navigator.vibrate) navigator.vibrate(30);
+          render(); persist();
+          showUndoToast(`"${removedItem.text}" removed`, () => {
+            items.splice(removedIdx, 0, removedItem);
+            render(); persist();
+          });
+        }, 650);
+      });
+      box.addEventListener('pointerup', () => {
+        clearTimeout(holdTimer);
+        box.classList.remove('holding');
+        if(!triggered){ item.done = !item.done; render(); persist(); }
+      });
+      box.addEventListener('pointerleave', () => { clearTimeout(holdTimer); box.classList.remove('holding'); });
+
+      const text = document.createElement('div');
+      text.className = 'check-text' + (item.done ? ' done' : '');
+      text.textContent = item.text;
+
+      row.appendChild(box); row.appendChild(text);
+      listEl.appendChild(row);
+    });
+  }
+
+  function addItem(){
+    const val = inputEl.value.trim();
+    if(!val) return;
+    items.push({ text: val, done: false });
+    inputEl.value = '';
+    render(); persist();
+  }
+  addBtn.addEventListener('click', addItem);
+  inputEl.addEventListener('keydown', (e) => { if(e.key === 'Enter') addItem(); });
+
+  let saveTimeout;
+  async function persist(){
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(async () => {
+      const payload = JSON.stringify({ items });
+      try{
+        if(hasClaudeStorage) await window.storage.set(cfg.storageKey, payload, false);
+        else localStorage.setItem(cfg.storageKey, payload);
+        flashSave('saved');
+      }catch(e){ console.error('save failed', e); }
+    }, 300);
+  }
+
+  async function load(){
+    try{
+      let saved = null;
+      if(hasClaudeStorage){
+        const result = await window.storage.get(cfg.storageKey, false);
+        if(result && result.value) saved = JSON.parse(result.value);
+      } else {
+        const raw = localStorage.getItem(cfg.storageKey);
+        if(raw) saved = JSON.parse(raw);
+      }
+      if(saved && saved.items) items = saved.items;
+    }catch(e){}
+    render();
+  }
+
+  orbitModules.push({
+    key: cfg.storageKey,
+    getState: () => ({ items }),
+    setState: (data) => {
+      if(data.items) items = data.items;
+      render(); persist();
+    },
+  });
+
+  load();
+}
+
+makeChecklist({
+  listId: 'yearGoalsList', inputId: 'yearGoalInput', addBtnId: 'addYearGoalBtn',
+  storageKey: 'orbit-planner-year-goals',
+  emptyHint: 'No goals yet — add the big things you want this year to hold.',
+});
+makeChecklist({
+  listId: 'extrasList', inputId: 'extrasInput', addBtnId: 'addExtraBtn',
+  storageKey: 'orbit-planner-extras',
+  emptyHint: 'Nothing here yet — add a one-off to-do.',
+});
+
+document.getElementById('yearDisplay') && (document.getElementById('yearDisplay').textContent = currentYearLabel() + ' goals');
+
+/* ---------- backup / restore everything ---------- */
+document.getElementById('backupAllBtn').addEventListener('click', () => {
+  const bundle = { app: 'orbit-planner', exportedAt: new Date().toISOString(), data: {} };
+  orbitModules.forEach(m => { bundle.data[m.key] = m.getState(); });
+  const payload = JSON.stringify(bundle, null, 2);
+  const blob = new Blob([payload], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url; a.download = `orbit-full-backup-${stamp}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+const restoreAllFile = document.getElementById('restoreAllFile');
+document.getElementById('restoreAllBtn').addEventListener('click', () => restoreAllFile.click());
+restoreAllFile.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    try{
+      const bundle = JSON.parse(evt.target.result);
+      const data = bundle.data || bundle; // tolerate a raw {key: state} file too
+      orbitModules.forEach(m => { if(data[m.key]) m.setState(data[m.key]); });
+      flashSave('restored');
+    }catch(err){
+      alert("Couldn't read that file — make sure it's a full backup exported from this app.");
+    }
+  };
+  reader.readAsText(file);
+  restoreAllFile.value = '';
+});
+
+/* ---------- tab switching ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+    document.getElementById('panel-' + btn.dataset.tab).style.display = 'flex';
+  });
+});
+/* ---------- PWA: installable + offline ---------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => { /* fine if unavailable, e.g. local file:// use */ });
+  });
+}
+</script>
+</body>
+</html>
