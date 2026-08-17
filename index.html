@@ -463,7 +463,6 @@
     <div class="controls"><button class="add-btn" id="addHabit-day" style="flex:1">+ Add task</button></div>
     <div class="controls"><button class="add-btn" id="snapshotBtn-day" style="flex:1">📸 Download snapshot</button></div>
 
-    <div class="footnote">31 slices, one per day of the month. Only <b>today and yesterday</b> can be marked. Press and hold a task's dot to remove it.</div>
   </div>
 
   <!-- WEEK TAB -->
@@ -485,7 +484,6 @@
     <div class="controls"><button class="add-btn" id="addHabit-week" style="flex:1">+ Add task</button></div>
     <div class="controls"><button class="add-btn" id="snapshotBtn-week" style="flex:1">📸 Download snapshot</button></div>
 
-    <div class="footnote">4–5 slices, one per week of the current month. Only <b>this week and last week</b> can be marked. Press and hold a task's dot to remove it.</div>
   </div>
 
   <!-- MONTH TAB -->
@@ -507,9 +505,7 @@
     <div class="controls"><button class="add-btn" id="addHabit-month" style="flex:1">+ Add task</button></div>
     <div class="controls"><button class="add-btn" id="snapshotBtn-month" style="flex:1">📸 Download snapshot</button></div>
 
-    <div class="footnote">12 slices, one per month of the year (Jan–Dec). Only <b>this month and last month</b> can be marked. Press and hold a task's dot to remove it.</div>
-  </div>
-
+  
   <!-- YEAR TAB (goals checklist, not radial) -->
   <div class="tab-panel" id="panel-year" style="display:none">
     <div class="month-display" id="yearDisplay">2026 goals</div>
@@ -518,7 +514,7 @@
       <input type="text" id="yearGoalInput" placeholder="Add a goal for the year..." />
       <button id="addYearGoalBtn">+</button>
     </div>
-    <div class="footnote">Big-picture goals for the year — tap the box to mark done, press and hold to remove.</div>
+
   </div>
 
   <hr class="section-divider" />
@@ -537,7 +533,6 @@
     <button class="add-btn secondary" id="restoreAllBtn">⬆ Restore</button>
     <input type="file" id="restoreAllFile" accept="application/json" style="display:none" />
   </div>
-  <div class="footnote" style="margin-top:10px">One file with all four tabs plus Extras — the safest way to move everything to a new browser or device at once.</div>
 
   <div class="undo-toast" id="undoToast" style="display:none">
     <span id="undoToastText"></span>
