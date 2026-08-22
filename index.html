@@ -342,7 +342,7 @@
     max-width:420px;
     margin-top:10px;
   }
-  .check-add-row input{
+  .check-add-row input, .check-add-row select{
     flex:1;
     font-family:'Inter',sans-serif;
     font-size:14px;
@@ -352,7 +352,7 @@
     background:rgba(255,255,255,0.5);
     color:var(--ink);
   }
-  .check-add-row input:focus{ outline:none; border-color:var(--violet); }
+  .check-add-row input:focus, .check-add-row select:focus{ outline:none; border-color:var(--violet); }
   .check-add-row button{
     font-family:'Inter',sans-serif;
     font-weight:600;
@@ -379,6 +379,73 @@
     border-top:1px dashed var(--line);
     margin:32px 0 4px;
   }
+
+  .icon-btn{
+    width:38px;
+    height:38px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:9px;
+    border:1px solid var(--violet);
+    background:var(--violet);
+    color:#F4EFE2;
+    font-size:16px;
+    cursor:pointer;
+  }
+  .icon-btn:hover{ background:var(--violet-2); }
+  .row-with-icon{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+    max-width:420px;
+    gap:10px;
+  }
+  .row-with-icon .legend-title{ margin:0; }
+
+  .reflection-box{
+    width:100%;
+    max-width:420px;
+    min-height:110px;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,0.5);
+    color:var(--ink);
+    resize:vertical;
+    margin-top:6px;
+  }
+  .reflection-box:focus{ outline:none; border-color:var(--violet); }
+
+  .year-chart{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    width:100%;
+    max-width:420px;
+    margin-top:8px;
+  }
+  .year-chart-cell{
+    flex:1 1 26px;
+    min-width:26px;
+    aspect-ratio:1/1;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    font-weight:600;
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+  }
+  .year-chart-cell.good{ background:var(--amber); color:#F4EFE2; border-color:var(--amber); }
+  .year-chart-cell.bad{ background:rgba(75,63,114,0.16); color:var(--ink-soft); }
+  .year-chart-cell.empty{ background:transparent; color:var(--line); border-style:dashed; }
 
   .undo-toast{
     position:fixed;
@@ -453,9 +520,8 @@
       <div class="month-banner-actions">
         <button class="add-btn" id="bannerSaveBtn-day">📸 Save snapshot &amp; start new month</button>
         <button class="add-btn secondary" id="bannerSkipBtn-day">Skip, just start fresh</button>
-        </div>
       </div>
-    
+    </div>
 
     <div class="wheel-wrap"><svg id="wheel-day" viewBox="0 0 600 600"></svg></div>
     <div class="legend-title">Tasks</div>
@@ -463,7 +529,6 @@
 
     <div class="controls"><button class="add-btn" id="addHabit-day" style="flex:1">+ Add task</button></div>
     <div class="controls"><button class="add-btn" id="snapshotBtn-day" style="flex:1">📸 Download snapshot</button></div>
-
   </div>
 
   <!-- WEEK TAB -->
@@ -476,8 +541,8 @@
         <button class="add-btn" id="bannerSaveBtn-week">📸 Save snapshot &amp; start new month</button>
         <button class="add-btn secondary" id="bannerSkipBtn-week">Skip, just start fresh</button>
       </div>
-      </div>
-    
+    </div>
+
     <div class="wheel-wrap"><svg id="wheel-week" viewBox="0 0 600 600"></svg></div>
     <div class="legend-title">Tasks</div>
     <div class="legend" id="legend-week"></div>
@@ -485,30 +550,43 @@
     <div class="controls"><button class="add-btn" id="addHabit-week" style="flex:1">+ Add task</button></div>
     <div class="controls"><button class="add-btn" id="snapshotBtn-week" style="flex:1">📸 Download snapshot</button></div>
 
+    <hr class="section-divider" />
+
+    <!-- Extras now lives only inside the Week tab -->
+    <div class="legend-title">Extras</div>
+    <div class="checklist" id="extrasList"></div>
+    <div class="check-add-row">
+      <input type="text" id="extrasInput" placeholder="Add a one-off to-do..." />
+      <button id="addExtraBtn">+</button>
+    </div>
   </div>
 
-  <!-- MONTH TAB -->
+  <!-- MONTH TAB — a browsable log, not a wheel -->
   <div class="tab-panel" id="panel-month" style="display:none">
-    <div class="month-display" id="monthDisplay-month">2026</div>
+    <div class="month-display">Monthly log</div>
 
-    <div class="month-banner" id="monthBanner-month" style="display:none">
-      <div class="month-banner-text" id="monthBannerText-month"></div>
-      <div class="month-banner-actions">
-        <button class="add-btn" id="bannerSaveBtn-month">📸 Save snapshot &amp; start new year</button>
-        <button class="add-btn secondary" id="bannerSkipBtn-month">Skip, just start fresh</button>
-      </div>
+    <div class="check-add-row">
+      <select id="monthLogSelect"></select>
+      <button class="icon-btn" id="monthDownloadBtn" title="Download this month's log">⬇</button>
     </div>
 
-    <div class="wheel-wrap"><svg id="wheel-month" viewBox="0 0 600 600"></svg></div>
-    <div class="legend-title">Tasks</div>
-    <div class="legend" id="legend-month"></div>
-
-    <div class="controls"><button class="add-btn" id="addHabit-month" style="flex:1">+ Add task</button></div>
-    <div class="controls"><button class="add-btn" id="snapshotBtn-month" style="flex:1">📸 Download snapshot</button></div>
+    <div id="monthLogEmpty" class="empty-hint" style="display:none">
+      No logged months yet — this fills in automatically once your first Day/Week cycle wraps up at month's end.
     </div>
 
-  
-  <!-- YEAR TAB (goals checklist, not radial) -->
+    <div id="monthLogContent" style="width:100%; max-width:420px; display:none">
+      <div class="legend-title" style="margin-top:14px">Day summary</div>
+      <div class="legend" id="monthLogDaySummary"></div>
+
+      <div class="legend-title" style="margin-top:16px">Week summary</div>
+      <div class="legend" id="monthLogWeekSummary"></div>
+
+      <div class="legend-title" style="margin-top:16px">Reflection</div>
+      <textarea class="reflection-box" id="monthReflection" placeholder="How did this month go?"></textarea>
+    </div>
+  </div>
+
+  <!-- YEAR TAB -->
   <div class="tab-panel" id="panel-year" style="display:none">
     <div class="month-display" id="yearDisplay">2026 goals</div>
     <div class="checklist" id="yearGoalsList"></div>
@@ -516,23 +594,21 @@
       <input type="text" id="yearGoalInput" placeholder="Add a goal for the year..." />
       <button id="addYearGoalBtn">+</button>
     </div>
+
+    <div class="row-with-icon" style="margin-top:24px">
+      <div class="legend-title">Good months</div>
+      <button class="icon-btn" id="yearDownloadBtn" title="Download year summary">⬇</button>
     </div>
+    <div class="year-chart" id="yearChart"></div>
+    <div class="footnote">A month counts as "good" once your average completion across habits hits 80% or higher.</div>
 
-  <hr class="section-divider" />
-
-  <!-- EXTRAS — shared across every tab -->
-  <div class="legend-title">Extras</div>
-  <div class="checklist" id="extrasList"></div>
-  <div class="check-add-row">
-    <input type="text" id="extrasInput" placeholder="Add a one-off to-do..." />
-    <button id="addExtraBtn">+</button>
-  </div>
-
-  <hr class="section-divider" />
-  <div class="controls" style="max-width:420px">
-    <button class="add-btn secondary" id="backupAllBtn">⬇ Backup</button>
-    <button class="add-btn secondary" id="restoreAllBtn">⬆ Restore</button>
-    <input type="file" id="restoreAllFile" accept="application/json" style="display:none" />
+    <hr class="section-divider" />
+    <div class="controls">
+      <button class="add-btn secondary" id="backupAllBtn">⬇ Backup</button>
+      <button class="add-btn secondary" id="restoreAllBtn">⬆ Restore</button>
+      <input type="file" id="restoreAllFile" accept="application/json" style="display:none" />
+    </div>
+    <div class="footnote">Backs up everything — Day, Week, Month logs, Year goals, and Extras — in one file.</div>
   </div>
 
   <div class="undo-toast" id="undoToast" style="display:none">
@@ -544,7 +620,9 @@
   <div class="page-footer">© sonig07</div>
 
 <script>
-/* ---------- shared geometry ---------- */
+/*
+   SHARED GEOMETRY (radial wheel — used by Day + Week only)
+   */
 const CX = 300, CY = 300;
 const R_INNER = 60;
 const R_OUTER = 260;
@@ -552,6 +630,7 @@ const GAP_DEG = 40;
 
 const COLORS = ['#4B3F72', '#C8863A', '#4E7A67', '#A34B5F', '#3E6B8A', '#8A6A3E', '#6C4B7A', '#3E7A5C', '#B4453A', '#5C6B8A'];
 const NS = 'http://www.w3.org/2000/svg';
+const MONTH_ABBR = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 function ringRadii(n){
   const usable = R_OUTER - R_INNER;
@@ -574,6 +653,7 @@ function arcPath(cx, cy, r, a1, a2){
   const largeArc = (a2-a1) > 180 ? 1 : 0;
   return `M ${p1[0]} ${p1[1]} A ${r} ${r} 0 ${largeArc} 1 ${p2[0]} ${p2[1]}`;
 }
+
 const saveTag = document.getElementById('saveTag');
 function flashSave(text){
   saveTag.textContent = text;
@@ -582,8 +662,21 @@ function flashSave(text){
   flashSave._t = setTimeout(()=> saveTag.classList.remove('show'), 1200);
 }
 
-/* ---------- module registry (for backup-all + streak strip) ---------- */
-const orbitModules = []; // every tracker + checklist registers itself here
+const hasClaudeStorage = typeof window.storage !== 'undefined' && window.storage;
+async function storageGet(key){
+  if(hasClaudeStorage){
+    const result = await window.storage.get(key, false);
+    return result && result.value ? result.value : null;
+  }
+  return localStorage.getItem(key);
+}
+async function storageSet(key, value){
+  if(hasClaudeStorage) await window.storage.set(key, value, false);
+  else localStorage.setItem(key, value);
+}
+
+/* ---------- module registry (for backup-all) ---------- */
+const orbitModules = [];
 
 /* ---------- undo toast (shared) ---------- */
 const undoToast = document.getElementById('undoToast');
@@ -602,7 +695,9 @@ function showUndoToast(message, onUndo){
   undoTimer = setTimeout(() => { undoToast.style.display = 'none'; }, 4000);
 }
 
-/* ---------- period helpers ---------- */
+/*
+   PERIOD HELPERS
+   */
 function currentMonthCalendarLabel(){
   return new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' });
 }
@@ -612,10 +707,8 @@ function parseMonthCalendarLabel(label){
   const now = new Date();
   return { year: now.getFullYear(), month: now.getMonth() };
 }
-function currentYearLabel(){ return String(new Date().getFullYear()); }
-function parseYearLabel(label){
-  const y = parseInt((label || '').match(/\d{4}/)?.[0], 10);
-  return { year: isNaN(y) ? new Date().getFullYear() : y };
+function fullMonthLabelFor(year, monthIndex0){
+  return new Date(year, monthIndex0, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
 }
 
 /* day-tab lock: today + yesterday (48h) within the current calendar month */
@@ -634,7 +727,7 @@ function computeLockedDay(periodLabel, SLICES){
 function weeksInMonth(periodLabel){
   const { year, month } = parseMonthCalendarLabel(periodLabel);
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  return Math.ceil(daysInMonth / 7); // 4 or 5, depending on the month
+  return Math.ceil(daysInMonth / 7); // 4 or 5
 }
 /* week-tab lock: this week + last week, anchored to the 1st of the current month */
 function computeLockedWeek(periodLabel, SLICES){
@@ -651,24 +744,386 @@ function computeLockedWeek(periodLabel, SLICES){
   }
   return { locked, current };
 }
-/* month-tab lock: this month + last month, anchored to Jan of the year */
-function computeLockedMonth(periodLabel, SLICES){
-  const { year } = parseYearLabel(periodLabel);
-  const now = new Date();
-  const nowMonthsTotal = now.getFullYear()*12 + now.getMonth();
-  const locked = {}; let current = null;
-  for(let m=1; m<=SLICES; m++){
-    const sliceMonthsTotal = year*12 + (m-1);
-    const diff = nowMonthsTotal - sliceMonthsTotal;
-    locked[m] = diff < 0 || diff > 1;
-    if(diff === 0) current = m;
-  }
-  return { locked, current };
+
+/*
+   MONTHLY LOG — populated automatically when Day/Week roll over
+   */
+const MONTH_LOG_KEY = 'orbit-month-logs';
+let monthLogs = {}; // { "July 2026": { day: [...], week: [...], reflection: "" } }
+
+function summarizeForLog(habits, checks, slices){
+  return habits.map((h, idx) => {
+    let completed = 0;
+    for(let s = 1; s <= slices; s++) if(checks[`${idx}-${s}`]) completed++;
+    return { name: h.name, color: h.color, completed, total: slices };
+  });
 }
 
-const MONTH_ABBR = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+async function persistMonthLogs(){
+  try{
+    await storageSet(MONTH_LOG_KEY, JSON.stringify(monthLogs));
+    flashSave('saved');
+  }catch(e){ console.error('save failed', e); }
+}
 
-/* ---------- tracker factory (used for day / week / month tabs) ---------- */
+async function loadMonthLogs(){
+  try{
+    const raw = await storageGet(MONTH_LOG_KEY);
+    if(raw) monthLogs = JSON.parse(raw);
+  }catch(e){ /* none saved yet */ }
+}
+
+function recordMonthLog(periodLabel, section, summary){
+  if(!monthLogs[periodLabel]) monthLogs[periodLabel] = { day: null, week: null, reflection: '' };
+  monthLogs[periodLabel][section] = summary;
+  persistMonthLogs();
+  renderMonthTab(true);
+  renderYearChart();
+}
+
+function averageCompletion(entry){
+  const rates = [];
+  ['day', 'week'].forEach(section => {
+    const list = entry[section];
+    if(list && list.length){
+      let completed = 0, total = 0;
+      list.forEach(h => { completed += h.completed; total += h.total; });
+      if(total > 0) rates.push(completed / total);
+    }
+  });
+  if(rates.length === 0) return null;
+  return rates.reduce((a,b) => a+b, 0) / rates.length;
+}
+
+function monthSortKey(label){
+  const { year, month } = parseMonthCalendarLabel(label);
+  return year * 12 + month;
+}
+
+function renderMonthTab(preserveSelection){
+  const select = document.getElementById('monthLogSelect');
+  const empty = document.getElementById('monthLogEmpty');
+  const content = document.getElementById('monthLogContent');
+  const keys = Object.keys(monthLogs).sort((a,b) => monthSortKey(b) - monthSortKey(a));
+  const prevValue = select.value;
+
+  select.innerHTML = '';
+  if(keys.length === 0){
+    empty.style.display = 'block';
+    content.style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none';
+  content.style.display = 'block';
+  keys.forEach(k => {
+    const opt = document.createElement('option');
+    opt.value = k; opt.textContent = k;
+    select.appendChild(opt);
+  });
+  const toSelect = (preserveSelection && keys.includes(prevValue)) ? prevValue : keys[0];
+  select.value = toSelect;
+  renderMonthLogDetail(toSelect);
+}
+
+function renderSummaryRows(target, list){
+  target.innerHTML = '';
+  if(!list || list.length === 0){
+    const hint = document.createElement('div');
+    hint.className = 'empty-hint';
+    hint.textContent = 'No data for this section.';
+    target.appendChild(hint);
+    return;
+  }
+  list.forEach(h => {
+    const row = document.createElement('div');
+    row.className = 'legend-row';
+    row.style.setProperty('--row-color', h.color);
+
+    const sw = document.createElement('div');
+    sw.className = 'swatch';
+    sw.style.background = h.color;
+    sw.style.cursor = 'default';
+
+    const name = document.createElement('div');
+    name.className = 'legend-input';
+    name.textContent = h.name;
+
+    const count = document.createElement('div');
+    count.className = 'streak';
+    count.textContent = `${h.completed}/${h.total}`;
+
+    row.appendChild(sw); row.appendChild(name); row.appendChild(count);
+    target.appendChild(row);
+  });
+}
+
+function renderMonthLogDetail(label){
+  const entry = monthLogs[label];
+  const dayEl = document.getElementById('monthLogDaySummary');
+  const weekEl = document.getElementById('monthLogWeekSummary');
+  const reflectionEl = document.getElementById('monthReflection');
+  if(!entry) return;
+  renderSummaryRows(dayEl, entry.day);
+  renderSummaryRows(weekEl, entry.week);
+  reflectionEl.value = entry.reflection || '';
+}
+
+function initMonthTab(){
+  const select = document.getElementById('monthLogSelect');
+  select.addEventListener('change', () => renderMonthLogDetail(select.value));
+
+  let reflectionTimer;
+  document.getElementById('monthReflection').addEventListener('input', (e) => {
+    const label = select.value;
+    if(!label) return;
+    if(!monthLogs[label]) monthLogs[label] = { day: null, week: null, reflection: '' };
+    monthLogs[label].reflection = e.target.value;
+    clearTimeout(reflectionTimer);
+    reflectionTimer = setTimeout(persistMonthLogs, 500);
+  });
+
+  renderMonthTab();
+
+  orbitModules.push({
+    key: MONTH_LOG_KEY,
+    getState: () => monthLogs,
+    setState: (data) => {
+      monthLogs = data || {};
+      persistMonthLogs();
+      renderMonthTab();
+      renderYearChart();
+    },
+  });
+}
+
+function renderYearChart(){
+  const chart = document.getElementById('yearChart');
+  if(!chart) return;
+  chart.innerHTML = '';
+  const year = new Date().getFullYear();
+  MONTH_ABBR.forEach((abbr, idx) => {
+    const label = fullMonthLabelFor(year, idx);
+    const entry = monthLogs[label];
+    const cell = document.createElement('div');
+    cell.className = 'year-chart-cell';
+    cell.textContent = abbr;
+    cell.title = label;
+    if(entry){
+      const pct = averageCompletion(entry);
+      if(pct === null) cell.classList.add('empty');
+      else if(pct >= 0.8) cell.classList.add('good');
+      else cell.classList.add('bad');
+    } else {
+      cell.classList.add('empty');
+    }
+    chart.appendChild(cell);
+  });
+}
+
+/*
+   MONTH LOG + YEAR downloads (small square ⬇ buttons)
+   */
+function getModuleState(key){
+  const mod = orbitModules.find(m => m.key === key);
+  return mod ? mod.getState() : null;
+}
+
+function wrapText(ctx, text, maxWidth){
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines = [];
+  let current = '';
+  words.forEach(word => {
+    const test = current ? current + ' ' + word : word;
+    if(ctx.measureText(test).width > maxWidth && current){
+      lines.push(current);
+      current = word;
+    } else {
+      current = test;
+    }
+  });
+  if(current) lines.push(current);
+  return lines.length ? lines : [''];
+}
+
+function roundRectPath(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function downloadCanvasAsPng(canvas, filename){
+  canvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+}
+
+function drawSummarySection(ctx, title, list, x, y, width, rowH){
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#6C5B9E'; ctx.font = '700 13px sans-serif';
+  ctx.fillText(title, x, y);
+  y += 24;
+  if(!list || list.length === 0){
+    ctx.fillStyle = '#4B4566'; ctx.font = '13px sans-serif';
+    ctx.fillText('No data', x, y);
+    return y + rowH;
+  }
+  list.forEach(h => {
+    ctx.fillStyle = h.color;
+    ctx.beginPath(); ctx.arc(x + 6, y - 5, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#221F33'; ctx.font = '600 15px sans-serif';
+    ctx.fillText(h.name, x + 22, y);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#000000'; ctx.font = '600 13px monospace';
+    ctx.fillText(`${h.completed}/${h.total}`, x + width, y);
+    ctx.textAlign = 'left';
+    y += rowH;
+  });
+  return y;
+}
+
+function downloadMonthLogSnapshot(label){
+  const entry = monthLogs[label];
+  if(!entry){ alert('No log to download for this month.'); return; }
+
+  const width = 640, padding = 40, rowH = 30;
+  const dayList = entry.day || [];
+  const weekList = entry.week || [];
+  const reflection = entry.reflection && entry.reflection.trim() ? entry.reflection.trim() : '(no reflection written)';
+
+  const measureCanvas = document.createElement('canvas');
+  const mctx = measureCanvas.getContext('2d');
+  mctx.font = '14px Inter, sans-serif';
+  const reflectionLines = wrapText(mctx, reflection, width - padding * 2);
+
+  const dayRows = Math.max(1, dayList.length);
+  const weekRows = Math.max(1, weekList.length);
+  const height = 110 + dayRows * rowH + 40 + weekRows * rowH + 60 + reflectionLines.length * 22 + padding;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#EFE8D6'; ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#221F33'; ctx.font = '600 26px Georgia, serif'; ctx.textAlign = 'center';
+  ctx.fillText('OrbitO — ' + label, width / 2, padding + 20);
+
+  let y = padding + 60;
+  y = drawSummarySection(ctx, 'DAY', dayList, padding, y, width - padding * 2, rowH);
+  y += 16;
+  y = drawSummarySection(ctx, 'WEEK', weekList, padding, y, width - padding * 2, rowH);
+
+  y += 20;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#6C5B9E'; ctx.font = '700 13px sans-serif';
+  ctx.fillText('REFLECTION', padding, y);
+  y += 22;
+  ctx.fillStyle = '#221F33'; ctx.font = '14px Inter, sans-serif';
+  reflectionLines.forEach(line => { ctx.fillText(line, padding, y); y += 22; });
+
+  ctx.fillStyle = '#8a8368'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('exported ' + new Date().toLocaleString(), width / 2, height - 16);
+
+  const safe = label.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+  downloadCanvasAsPng(canvas, `orbito-month-log-${safe}.png`);
+}
+
+function downloadYearSnapshot(){
+  const year = new Date().getFullYear();
+  const goalsState = getModuleState('orbit-planner-year-goals');
+  const goals = (goalsState && goalsState.items) || [];
+
+  const padding = 40, rowH = 28;
+  const chartCell = 44, chartGap = 8;
+  const chartWidth = 12 * chartCell + 11 * chartGap;
+  const width = Math.max(640, chartWidth + padding * 2);
+  const goalsRows = Math.max(1, goals.length);
+  const height = 110 + goalsRows * rowH + 50 + chartCell + 60 + padding;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#EFE8D6'; ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#221F33'; ctx.font = '600 26px Georgia, serif'; ctx.textAlign = 'center';
+  ctx.fillText('OrbitO — ' + year + ' Goals', width / 2, padding + 20);
+
+  let y = padding + 60;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#6C5B9E'; ctx.font = '700 13px sans-serif';
+  ctx.fillText('GOALS', padding, y);
+  y += 24;
+  if(goals.length === 0){
+    ctx.fillStyle = '#4B4566'; ctx.font = '13px sans-serif';
+    ctx.fillText('No goals added yet', padding, y);
+    y += rowH;
+  }
+  goals.forEach(g => {
+    ctx.fillStyle = g.done ? '#4E7A67' : '#B4453A';
+    ctx.font = '15px sans-serif';
+    ctx.fillText(g.done ? '✓' : '○', padding, y);
+    ctx.fillStyle = '#221F33';
+    ctx.font = g.done ? '15px sans-serif' : '600 15px sans-serif';
+    ctx.fillText(g.text, padding + 22, y);
+    y += rowH;
+  });
+
+  y += 26;
+  ctx.fillStyle = '#6C5B9E'; ctx.font = '700 13px sans-serif';
+  ctx.fillText('GOOD MONTHS', padding, y);
+  y += 16;
+
+  MONTH_ABBR.forEach((abbr, idx) => {
+    const label = fullMonthLabelFor(year, idx);
+    const entry = monthLogs[label];
+    let status = 'empty';
+    if(entry){
+      const pct = averageCompletion(entry);
+      status = pct === null ? 'empty' : (pct >= 0.8 ? 'good' : 'bad');
+    }
+    const cx = padding + idx * (chartCell + chartGap);
+    if(status === 'empty'){
+      ctx.strokeStyle = '#7A7052';
+      ctx.setLineDash([3, 3]);
+      roundRectPath(ctx, cx, y, chartCell, chartCell, 8);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#7A7052';
+    } else {
+      ctx.fillStyle = status === 'good' ? '#C8863A' : 'rgba(75,63,114,0.28)';
+      roundRectPath(ctx, cx, y, chartCell, chartCell, 8);
+      ctx.fill();
+      ctx.fillStyle = status === 'good' ? '#F4EFE2' : '#4B4566';
+    }
+    ctx.font = '600 11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(abbr, cx + chartCell / 2, y + chartCell / 2 + 4);
+    ctx.textAlign = 'left';
+  });
+
+  ctx.fillStyle = '#8a8368'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('exported ' + new Date().toLocaleString(), width / 2, height - 16);
+
+  downloadCanvasAsPng(canvas, `orbito-year-${year}.png`);
+}
+
+document.getElementById('monthDownloadBtn').addEventListener('click', () => {
+  const select = document.getElementById('monthLogSelect');
+  if(!select.value){ alert('No logged month to download yet.'); return; }
+  downloadMonthLogSnapshot(select.value);
+});
+document.getElementById('yearDownloadBtn').addEventListener('click', downloadYearSnapshot);
+
+/*
+   RADIAL TRACKER FACTORY (Day + Week)
+   */
 function makeTracker(cfg){
   let habits = JSON.parse(JSON.stringify(cfg.defaultHabits));
   let checks = {};
@@ -960,14 +1415,12 @@ function makeTracker(cfg){
   document.getElementById(cfg.snapshotBtnId).addEventListener('click', () => downloadSnapshot());
 
   let saveTimeout;
-  const hasClaudeStorage = typeof window.storage !== 'undefined' && window.storage;
   async function persist(){
     clearTimeout(saveTimeout);
     saveTimeout = setTimeout(async () => {
       const payload = JSON.stringify({ habits, checks, periodLabel });
       try{
-        if(hasClaudeStorage) await window.storage.set(cfg.storageKey, payload, false);
-        else localStorage.setItem(cfg.storageKey, payload);
+        await storageSet(cfg.storageKey, payload);
         flashSave('saved');
       }catch(e){ console.error('save failed', e); flashSave('save failed'); }
     }, 300);
@@ -983,14 +1436,8 @@ function makeTracker(cfg){
 
   async function load(){
     try{
-      let saved = null;
-      if(hasClaudeStorage){
-        const result = await window.storage.get(cfg.storageKey, false);
-        if(result && result.value) saved = JSON.parse(result.value);
-      } else {
-        const raw = localStorage.getItem(cfg.storageKey);
-        if(raw) saved = JSON.parse(raw);
-      }
+      const raw = await storageGet(cfg.storageKey);
+      const saved = raw ? JSON.parse(raw) : null;
       if(saved){
         if(saved.habits && saved.habits.length) habits = saved.habits;
         if(saved.checks) checks = saved.checks;
@@ -998,6 +1445,13 @@ function makeTracker(cfg){
 
         const live = cfg.periodLabelFn();
         if(saved.periodLabel && saved.periodLabel !== live){
+          // record what the finished period looked like, for the Month log —
+          // automatic, regardless of which banner button (or neither) gets clicked
+          if(cfg.logSection){
+            const oldSlices = typeof cfg.SLICES === 'function' ? cfg.SLICES(saved.periodLabel) : cfg.SLICES;
+            recordMonthLog(saved.periodLabel, cfg.logSection, summarizeForLog(habits, checks, oldSlices));
+          }
+
           monthBannerText.textContent = `🎉 ${saved.periodLabel} is complete!`;
           monthBanner.style.display = 'block';
           bannerSaveBtn.onclick = async () => {
@@ -1027,60 +1481,14 @@ function makeTracker(cfg){
   load();
 }
 
-/* ---------- instantiate the three radial trackers ---------- */
-makeTracker({
-  SLICES: 31,
-  sliceLabel: (n) => n,
-  defaultHabits: [
-    { name: '3L Water', color: COLORS[0] },
-    { name: 'Workout', color: COLORS[1] },
-    { name: 'Read', color: COLORS[2] },
-  ],
-  periodLabelFn: currentMonthCalendarLabel,
-  computeLocked: computeLockedDay,
-  storageKey: 'orbit-planner-day',
-  filenamePrefix: 'orbit-day',
-  svgId: 'wheel-day', legendId: 'legend-day', monthDisplayId: 'monthDisplay-day',
-  addHabitId: 'addHabit-day', snapshotBtnId: 'snapshotBtn-day',
-  bannerId: 'monthBanner-day', bannerTextId: 'monthBannerText-day',
-  bannerSaveId: 'bannerSaveBtn-day', bannerSkipId: 'bannerSkipBtn-day',
-});
-
-makeTracker({
-  SLICES: weeksInMonth,
-  sliceLabel: (n) => 'W' + n,
-  defaultHabits: [],
-  periodLabelFn: currentMonthCalendarLabel,
-  computeLocked: computeLockedWeek,
-  storageKey: 'orbit-planner-week-v2',
-  filenamePrefix: 'orbit-week',
-  svgId: 'wheel-week', legendId: 'legend-week', monthDisplayId: 'monthDisplay-week',
-  addHabitId: 'addHabit-week', snapshotBtnId: 'snapshotBtn-week',
-  bannerId: 'monthBanner-week', bannerTextId: 'monthBannerText-week',
-  bannerSaveId: 'bannerSaveBtn-week', bannerSkipId: 'bannerSkipBtn-week',
-});
-
-makeTracker({
-  SLICES: 12,
-  sliceLabel: (n) => MONTH_ABBR[n-1],
-  defaultHabits: [],
-  periodLabelFn: currentYearLabel,
-  computeLocked: computeLockedMonth,
-  storageKey: 'orbit-planner-month',
-  filenamePrefix: 'orbit-month',
-  svgId: 'wheel-month', legendId: 'legend-month', monthDisplayId: 'monthDisplay-month',
-  addHabitId: 'addHabit-month', snapshotBtnId: 'snapshotBtn-month',
-  bannerId: 'monthBanner-month', bannerTextId: 'monthBannerText-month',
-  bannerSaveId: 'bannerSaveBtn-month', bannerSkipId: 'bannerSkipBtn-month',
-});
-
-/* ---------- checklist factory (Year goals + Extras) ---------- */
+/*
+   CHECKLIST FACTORY (Year goals + Extras)
+   */
 function makeChecklist(cfg){
   let items = [];
   const listEl = document.getElementById(cfg.listId);
   const inputEl = document.getElementById(cfg.inputId);
   const addBtn = document.getElementById(cfg.addBtnId);
-  const hasClaudeStorage = typeof window.storage !== 'undefined' && window.storage;
 
   function render(){
     listEl.innerHTML = '';
@@ -1150,8 +1558,7 @@ function makeChecklist(cfg){
     saveTimeout = setTimeout(async () => {
       const payload = JSON.stringify({ items });
       try{
-        if(hasClaudeStorage) await window.storage.set(cfg.storageKey, payload, false);
-        else localStorage.setItem(cfg.storageKey, payload);
+        await storageSet(cfg.storageKey, payload);
         flashSave('saved');
       }catch(e){ console.error('save failed', e); }
     }, 300);
@@ -1159,14 +1566,8 @@ function makeChecklist(cfg){
 
   async function load(){
     try{
-      let saved = null;
-      if(hasClaudeStorage){
-        const result = await window.storage.get(cfg.storageKey, false);
-        if(result && result.value) saved = JSON.parse(result.value);
-      } else {
-        const raw = localStorage.getItem(cfg.storageKey);
-        if(raw) saved = JSON.parse(raw);
-      }
+      const raw = await storageGet(cfg.storageKey);
+      const saved = raw ? JSON.parse(raw) : null;
       if(saved && saved.items) items = saved.items;
     }catch(e){}
     render();
@@ -1184,29 +1585,18 @@ function makeChecklist(cfg){
   load();
 }
 
-makeChecklist({
-  listId: 'yearGoalsList', inputId: 'yearGoalInput', addBtnId: 'addYearGoalBtn',
-  storageKey: 'orbit-planner-year-goals',
-  emptyHint: 'No goals yet — add the big things you want this year to hold.',
-});
-makeChecklist({
-  listId: 'extrasList', inputId: 'extrasInput', addBtnId: 'addExtraBtn',
-  storageKey: 'orbit-planner-extras',
-  emptyHint: 'Nothing here yet — add a one-off to-do.',
-});
-
-document.getElementById('yearDisplay') && (document.getElementById('yearDisplay').textContent = currentYearLabel() + ' goals');
-
-/* ---------- backup / restore everything ---------- */
+/*
+   BACKUP / RESTORE EVERYTHING
+   */
 document.getElementById('backupAllBtn').addEventListener('click', () => {
-  const bundle = { app: 'orbit-planner', exportedAt: new Date().toISOString(), data: {} };
+  const bundle = { app: 'OrbitO', exportedAt: new Date().toISOString(), data: {} };
   orbitModules.forEach(m => { bundle.data[m.key] = m.getState(); });
   const payload = JSON.stringify(bundle, null, 2);
   const blob = new Blob([payload], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   const stamp = new Date().toISOString().slice(0,10);
-  a.href = url; a.download = `orbit-full-backup-${stamp}.json`;
+  a.href = url; a.download = `orbito-full-backup-${stamp}.json`;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
 });
@@ -1220,7 +1610,7 @@ restoreAllFile.addEventListener('change', (e) => {
   reader.onload = (evt) => {
     try{
       const bundle = JSON.parse(evt.target.result);
-      const data = bundle.data || bundle; // tolerate a raw {key: state} file too
+      const data = bundle.data || bundle;
       orbitModules.forEach(m => { if(data[m.key]) m.setState(data[m.key]); });
       flashSave('restored');
     }catch(err){
@@ -1231,7 +1621,9 @@ restoreAllFile.addEventListener('change', (e) => {
   restoreAllFile.value = '';
 });
 
-/* ---------- tab switching ---------- */
+/*
+   TAB SWITCHING
+   */
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -1240,6 +1632,64 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.getElementById('panel-' + btn.dataset.tab).style.display = 'flex';
   });
 });
+
+/* 
+   INIT — load month logs FIRST so Day/Week rollover can log into them
+    */
+(async function init(){
+  await loadMonthLogs();
+
+  makeTracker({
+    SLICES: 31,
+    sliceLabel: (n) => n,
+    defaultHabits: [
+      { name: '3L Water', color: COLORS[0] },
+      { name: 'Workout', color: COLORS[1] },
+      { name: 'Read', color: COLORS[2] },
+    ],
+    periodLabelFn: currentMonthCalendarLabel,
+    computeLocked: computeLockedDay,
+    storageKey: 'orbit-planner-day',
+    filenamePrefix: 'orbit-day',
+    logSection: 'day',
+    svgId: 'wheel-day', legendId: 'legend-day', monthDisplayId: 'monthDisplay-day',
+    addHabitId: 'addHabit-day', snapshotBtnId: 'snapshotBtn-day',
+    bannerId: 'monthBanner-day', bannerTextId: 'monthBannerText-day',
+    bannerSaveId: 'bannerSaveBtn-day', bannerSkipId: 'bannerSkipBtn-day',
+  });
+
+  makeTracker({
+    SLICES: weeksInMonth,
+    sliceLabel: (n) => 'W' + n,
+    defaultHabits: [],
+    periodLabelFn: currentMonthCalendarLabel,
+    computeLocked: computeLockedWeek,
+    storageKey: 'orbit-planner-week-v2',
+    filenamePrefix: 'orbit-week',
+    logSection: 'week',
+    svgId: 'wheel-week', legendId: 'legend-week', monthDisplayId: 'monthDisplay-week',
+    addHabitId: 'addHabit-week', snapshotBtnId: 'snapshotBtn-week',
+    bannerId: 'monthBanner-week', bannerTextId: 'monthBannerText-week',
+    bannerSaveId: 'bannerSaveBtn-week', bannerSkipId: 'bannerSkipBtn-week',
+  });
+
+  makeChecklist({
+    listId: 'yearGoalsList', inputId: 'yearGoalInput', addBtnId: 'addYearGoalBtn',
+    storageKey: 'orbit-planner-year-goals',
+    emptyHint: 'No goals yet — add the big things you want this year to hold.',
+  });
+  makeChecklist({
+    listId: 'extrasList', inputId: 'extrasInput', addBtnId: 'addExtraBtn',
+    storageKey: 'orbit-planner-extras',
+    emptyHint: 'Nothing here yet — add a one-off to-do.',
+  });
+
+  document.getElementById('yearDisplay').textContent = new Date().getFullYear() + ' goals';
+
+  initMonthTab();
+  renderYearChart();
+})();
+
 /* ---------- PWA: installable + offline ---------- */
 if('serviceWorker' in navigator){
   window.addEventListener('load', () => {
